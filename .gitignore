@@ -1,11 +1,7 @@
-data/raw/
-*.sqlite3*
-*.lock
 __pycache__/
-.venv/
-*.service
-
-
-results/run-*/
 *.py[cod]
+.venv/
 .env
+.ipynb_checkpoints/
+.ruff_cache/
+results/run-*/

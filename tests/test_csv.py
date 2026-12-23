@@ -1,32 +1,25 @@
-from pathlib import Path
-import sqlite3
 import tempfile
 import unittest
+from pathlib import Path
 
-from src.collection.collect import setup
-from src.export_csv import export
-from src.train import read_splits, prepare
+from src.preprocess import ROOT, prepare, read_splits
 
 
 class TestCSV(unittest.TestCase):
-    def test_roundtrip(self):
+    def test_frozen_split(self):
+        parts = read_splits()
+        self.assertEqual(list(map(len, parts)), [7000, 1500, 1500])
+        batches = prepare(parts, 5)
+        self.assertEqual([len(b["y"]) for b in batches], [6797, 1436, 1436])
+        self.assertEqual(batches[0]["x"].shape[1], 132)
+        self.assertEqual(batches[0]["seq"].shape[1], 11)
+
+    def test_overlap(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)/'processed'
-            db = Path(tmp)/'db'
-            con = sqlite3.connect(db)
-            sql = setup(con, 8)
-            con.executemany(sql, ((i*1000,1,1,i%100,*([0]*20)) for i in range(1000)))
-            con.commit()
-            con.close()
-            export(db,folder)
-            self.assertEqual({p.name for p in folder.iterdir()}, {'train.csv','valid.csv','test.csv'})
-            parts=read_splits(folder)
-            self.assertEqual(list(map(len,parts)),[700,150,150])
-            self.assertEqual([len(b['y']) for b in prepare(parts,5)],[636,86,86])
-            with self.assertRaises(FileExistsError):
-                export(db,folder)
-            export(db,folder,refresh=True)
-            with (folder/'valid.csv').open('wb') as f:
-                f.write((folder/'train.csv').read_bytes())
-            with self.assertRaises(ValueError):
+            folder = Path(tmp)
+            for split in ("train", "valid"):
+                (folder / f"{split}.csv").write_bytes(
+                    (ROOT / "data/train.csv").read_bytes()
+                )
+            with self.assertRaisesRegex(ValueError, "Overlapping"):
                 read_splits(folder)

@@ -17,25 +17,45 @@ At five seconds, the LSTM reduced RMSE by **5.2%** relative to the trailing five
 
 Errors are in CPU percentage points. Each horizon uses a separately trained model. See [results](results/) for validation and test scores, predictions, sample counts and selected epochs.
 
+## Notebook walkthrough
+
+Open any notebook independently in JupyterLab or VS Code. Each includes saved output and imports the same Python modules used by the command line.
+
+| Notebook | What to inspect |
+|---|---|
+| [01 · Exploration](notebooks/01_exploration.ipynb) | Training sensor coverage and second-to-second changes |
+| [02 · Preprocessing](notebooks/02_preprocessing.ipynb) | Trace a target back to its 60 readings and compare the two input shapes |
+| [03 · Training](notebooks/03_training.ipynb) | Compare validation errors or set `retrain = True` to fit all models |
+| [04 · Evaluation](notebooks/04_evaluation.ipynb) | Recompute scores and compare median and tail errors |
+
+The defaults read the published runs. To examine a new run in notebook 04, change the corresponding entry in `folders` before the loop. Install `jupyterlab` separately to launch the notebooks locally.
+
+## Python modules
+
+- [preprocess.py](src/preprocess.py) checks chronological ordering, builds windows and transforms inputs.
+- [train.py](src/train.py) fits all models and selects the LSTM epoch on validation data.
+- [evaluate.py](src/evaluate.py) saves predictions and computes MAE, RMSE and R². Run `python -m src.evaluate results/5s --split validation` to review a saved run without training.
+- [plot.py](src/plot.py) renders the five-second test comparison.
+
 ## Reproduce on Linux
 
 Tested with Python 3.14.4 on CPU. In a fresh Python environment, run these commands from the repository root.
 
 ```bash
 python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements-training.txt
-sha256sum -c data/SHA256SUMS
+python -m pip install -r requirements.txt
+python -m src.evaluate results/5s
 python -m unittest discover -s tests -v
 for h in 1 5 10 30; do
     python src/train.py --horizon "$h" --out "results/run-local-${h}s"
 done
 ```
 
-Use a new output directory for each run. The trainer refuses to overwrite results. Run `python src/plot.py` to redraw the figure from the committed five-second predictions. The collector and SQLite database are unnecessary for reproduction.
+Use a new output directory for each run. The trainer refuses to overwrite results. Run `python src/plot.py` to redraw the figure from the committed five-second predictions.
 
 ## Dataset and evaluation
 
-The [frozen snapshot](data/processed/) contains the first 10,000 observations across four sessions, about 2.78 hours of active sampling. Training uses the first 7,000 rows, validation the next 1,500 and testing the final 1,500. The three files preserve 24 columns.
+The [frozen snapshot](data/) contains the first 10,000 observations across four sessions, about 2.78 hours of active sampling. Training uses the first 7,000 rows, validation the next 1,500 and testing the final 1,500. The three files preserve 24 columns.
 
 - The 11 inputs cover CPU load and frequency, package temperature, RAM usage, process count, context switches, disk and network throughput, and one-minute load average.
 - Unix timestamps in milliseconds and session IDs enforce continuity. Battery, power and per-core readings are retained for analysis. None of these fields enter the models.
