@@ -2,8 +2,6 @@
 
 How far ahead can we predict CPU load from the last minute of system activity? This benchmark compares four regressors with four simple reference forecasts on a single machine. The target is the **one-second CPU utilization reading** at the forecast horizon.
 
-![First five minutes of five-second test forecasts compared with measured CPU utilization](results/5s/forecast.svg)
-
 ## Test results
 
 At five seconds, the LSTM reduced RMSE by **5.2%** relative to the trailing five-second mean. The MAE improvement was smaller, just **0.09 percentage points**. The [full comparison](results/5s/metrics.csv) includes all 1,436 test windows.
@@ -26,16 +24,15 @@ Open any notebook independently in JupyterLab or VS Code. Each includes saved ou
 | [01 · Exploration](notebooks/01_exploration.ipynb) | Training sensor coverage and second-to-second changes |
 | [02 · Preprocessing](notebooks/02_preprocessing.ipynb) | Trace a target back to its 60 readings and compare the two input shapes |
 | [03 · Training](notebooks/03_training.ipynb) | Compare validation errors or set `retrain = True` to fit all models |
-| [04 · Evaluation](notebooks/04_evaluation.ipynb) | Recompute scores and compare median and tail errors |
+| [04 · Evaluation](notebooks/04_evaluation.ipynb) | Compare metrics, measured and forecast CPU traces, and error distributions |
 
-The defaults read the published runs. To examine a new run in notebook 04, change the corresponding entry in `folders` before the loop. Install `jupyterlab` separately to launch the notebooks locally.
+Notebook 04 includes the saved charts. Set `horizon` in the trace cell to 1, 5, 10 or 30 seconds to view a different forecast. The defaults read the published runs. To examine a new run in notebook 04, change the corresponding entry in `folders` before the loop. Install `jupyterlab` separately to launch the notebooks locally.
 
 ## Python modules
 
 - [preprocess.py](src/preprocess.py) checks chronological ordering, builds windows and transforms inputs.
 - [train.py](src/train.py) fits all models and selects the LSTM epoch on validation data.
 - [evaluate.py](src/evaluate.py) saves predictions and computes MAE, RMSE and R². Run `python -m src.evaluate results/5s --split validation` to review a saved run without training.
-- [plot.py](src/plot.py) renders the five-second test comparison.
 
 ## Reproduce on Linux
 
@@ -51,7 +48,7 @@ for h in 1 5 10 30; do
 done
 ```
 
-Use a new output directory for each run. The trainer refuses to overwrite results. Run `python src/plot.py` to redraw the figure from the committed five-second predictions.
+Use a new output directory for each run. The trainer refuses to overwrite results.
 
 ## Dataset and evaluation
 
