@@ -1,0 +1,17 @@
+split,model,n,mae_pp,rmse_pp,r2
+validation,Train mean,1440,18.076797,19.301376,-1.140475
+validation,Train median,1440,9.968125,13.465209,-0.041741
+validation,Persistence,1440,3.029167,5.746765,0.810251
+validation,Moving average (5s),1440,3.556569,6.569744,0.752012
+validation,Linear regression,1440,3.398104,5.420106,0.831209
+validation,Random forest,1440,4.512376,6.053911,0.789426
+validation,XGBoost,1440,3.403401,5.340785,0.836113
+validation,LSTM,1440,2.760486,5.058775,0.852964
+test,Train mean,1440,18.439188,20.589956,-0.035593
+test,Train median,1440,15.003681,21.604996,-0.140215
+test,Persistence,1440,4.315556,7.311449,0.869417
+test,Moving average (5s),1440,4.640681,7.817744,0.850706
+test,Linear regression,1440,4.365762,6.783286,0.887602
+test,Random forest,1440,4.17778,6.515107,0.896314
+test,XGBoost,1440,4.12838,6.479622,0.89744
+test,LSTM,1440,3.851752,6.459693,0.89807

@@ -1,0 +1,33 @@
+{
+  "raw": 10000,
+  "sessions": 4,
+  "history": 60,
+  "horizon": 1,
+  "cutoff": 1798048399037,
+  "test_start": 1798046900037,
+  "split_rows": [
+    7000,
+    1500,
+    1500
+  ],
+  "windows": [
+    6805,
+    1440,
+    1440
+  ],
+  "lstm_epoch": 7,
+  "seed": 42,
+  "features": [
+    "cpu_pct",
+    "cpu_mhz",
+    "package_c",
+    "ram_pct",
+    "processes",
+    "ctx_per_s",
+    "read_Bps",
+    "write_Bps",
+    "rx_Bps",
+    "tx_Bps",
+    "load_1m"
+  ]
+}

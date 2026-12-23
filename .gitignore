@@ -1,0 +1,11 @@
+data/raw/
+*.sqlite3*
+*.lock
+__pycache__/
+.venv/
+*.service
+
+
+results/run-*/
+*.py[cod]
+.env
